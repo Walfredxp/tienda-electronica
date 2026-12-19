@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus Store • CRUD MockAPI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">Catálogo &amp; API REST</span>
+        <h1 class="hero-title">Nexus Store CRUD</h1>
+        <p class="hero-subtitle">Gestión de inventario con MockAPI • HTML5, CSS3 y JavaScript</p>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-vista" type="button" class="btn btn-ghost">Vista Tabla</button>
+        <button id="btn-nuevo" type="button" class="btn btn-accent">+ Nuevo Producto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <section class="metrics" aria-label="Resumen del catálogo">
+      <article class="metric-card">
+        <span class="metric-title">Productos Activos</span>
+        <strong id="metric-productos" class="metric-number">0</strong>
+      </article>
+      <article class="metric-card">
+        <span class="metric-title">Unidades en Stock</span>
+        <strong id="metric-stock" class="metric-number">0</strong>
+      </article>
+      <article class="metric-card">
+        <span class="metric-title">Valor del Inventario</span>
+        <strong id="metric-valor" class="metric-number">Bs. 0.00</strong>
+      </article>
+    </section>
+
+    <section class="controls" aria-label="Búsqueda y filtros">
+      <input
+        type="search"
+        id="buscador"
+        class="control-input"
+        placeholder="Buscar por nombre o categoría..."
+        aria-label="Buscar producto"
+      />
+      <select id="filtro-categoria" class="control-select" aria-label="Filtrar por categoría">
+        <option value="">Todas las categorías</option>
+        <option value="Electrónica">Electrónica</option>
+        <option value="Hogar">Hogar</option>
+        <option value="Accesorios">Accesorios</option>
+      </select>
+      <button id="btn-limpiar-filtros" type="button" class="btn btn-ghost">Limpiar</button>
+    </section>
+
+    <div id="estado-carga" class="banner banner-info hidden">Sincronizando datos con MockAPI...</div>
+    <div id="mensaje-alerta" class="banner banner-error hidden" role="alert"></div>
+
+    <section id="vista-grid" class="product-grid" aria-label="Catálogo en cuadrícula"></section>
+
+    <section id="vista-tabla" class="table-card hidden" aria-label="Catálogo en tabla">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Imagen</th>
+            <th>ID</th>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <dialog id="modal-producto" class="modal">
+    <form id="form-producto" class="modal-panel" method="dialog">
+      <div class="modal-head">
+        <h2 id="modal-titulo">Nuevo Producto</h2>
+        <button type="button" id="btn-cerrar" class="icon-close" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <input type="hidden" id="producto-id" />
+
+      <div class="field">
+        <label for="nombre">Nombre del producto</label>
+        <input
+          type="text"
+          id="nombre"
+          class="control-input"
+          placeholder="Ej. Teclado Mecánico"
+          required
+          minlength="2"
+        />
+      </div>
+
+      <div class="field">
+        <label for="categoria">Categoría</label>
+        <select id="categoria" class="control-select" required>
+          <option value="Electrónica">Electrónica</option>
+          <option value="Hogar">Hogar</option>
+          <option value="Accesorios">Accesorios</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="imagen">URL de la imagen</label>
+        <input
+          type="url"
+          id="imagen"
+          class="control-input"
+          placeholder="https://images.unsplash.com/..."
+          required
+        />
+      </div>
+
+      <div class="preview-frame">
+        <img
+          id="preview-img"
+          src="https://placehold.co/240x150/1e293b/f8fafc?text=Vista+Previa"
+          alt="Vista previa de la imagen del producto"
+        />
+      </div>
+
+      <div class="field-pair">
+        <div class="field">
+          <label for="precio">Precio (Bs.)</label>
+          <input type="number" id="precio" class="control-input" step="0.01" min="0" required />
+        </div>
+        <div class="field">
+          <label for="stock">Stock</label>
+          <input type="number" id="stock" class="control-input" min="0" required />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-cancelar" class="btn btn-ghost">Cancelar</button>
+        <button type="submit" id="btn-guardar" class="btn btn-accent">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modal-detalle" class="modal">
+    <div class="modal-panel detalle-panel">
+      <div class="modal-head">
+        <h2 id="detalle-titulo">Detalle del Producto</h2>
+        <button type="button" id="btn-cerrar-detalle" class="icon-close" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="detalle-media">
+        <img id="detalle-img" src="" alt="" />
+      </div>
+      <div class="detalle-info">
+        <p><strong>ID:</strong> <span id="detalle-id"></span></p>
+        <p><strong>Categoría:</strong> <span id="detalle-categoria"></span></p>
+        <p><strong>Precio:</strong> <span id="detalle-precio"></span></p>
+        <p><strong>Stock disponible:</strong> <span id="detalle-stock"></span></p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btn-cerrar-detalle-pie" class="btn btn-accent">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Nexus Store • CRUD Responsivo con HTML5, CSS3, JavaScript y MockAPI.io</p>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
